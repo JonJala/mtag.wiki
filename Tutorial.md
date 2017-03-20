@@ -7,7 +7,5 @@ on the command line.
 
 ### Sample GWAS results
 
-Performing MTAG requires the use of summary statistics from more than GWAS. To minimize runtime, we perform mtag on only two traits from 
+Performing MTAG requires the use of summary statistics from more than GWAS. To cut down on runtime, we run `mtag.py` for only the Depressive symptoms and neuroticism results from [Okbay et. al. (2016)](http://www.nature.com/ng/journal/vaop/ncurrent/full/ng.3552.html). 
 
-
-FAQ: Tested on Python 2.7
