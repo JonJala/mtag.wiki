@@ -1,140 +1,191 @@
-## Introduction
 
-We present a brief tutorial on how to use `mtag.py`. This tutorial is meant to give some practice in using the `mtag` from the command line, but it is not intended to be comprehensive. It would be helpful take a look at the `mtag`'s available options by navigating to its directory and entering:
+# Special options for MTAG
 
-    python mtag.py -h
-
-in the command line before beginning reading further.
-
-## Getting Started
-
-You should have already downloaded the `mtag` repository. For simplicity, all commands are executed from the directory including both the `mtag` folder and the input summary statistics, but this is not at all necessary. You can clone the repository with the command:
-
-	git clone https://github.com/omeed-maghzian/mtag.git
+The `mtag` command line tool allows users to take advantage of several "special cases" of MTAG described in the Online Methods of the paper. Here, we walk through these options and describe their underlying assumptions. While all of the options described below tend to speed up the runtime of `mtag`, they will lead to non-optimal -- and possibly even misleading -- results if the underlying assumptions do not hold. Please take care that your data approximately satisfies the assumptions (constant sample size, no sample overlap, etc.) before using any of the flags!
 
 
-### Sample GWAS results and Data Format
+All application of MTAG discussed below will use two summary statistics that have been specifically formatted for the command line tool (see the *Sample GWAS results and data format* section in [XX introductory tutorial XXX](XXX set link)). We use the main results of a GWAS on educational attainment by [Okbay et al. (2016)](http://www.nature.com/nature/journal/v533/n7604/full/nature17671.html) (EA2) along with a GWAS on educational attainment of individuals in the UK Biobank (UKB). These EA2 and UKB summary statistics can be found [here](XXX EA2 link) and [here](XXX ubk link).
 
-Performing MTAG is useful when applied to the summary statistics of multiple GWA studies. The GWAS summary statistics must also be formatted in a way that `mtag` can read. This preprocessing has been done in the sample data used below; all that you need to do is unzip the files in the folder containing the `mtag` directory and you will be able to execute the `mtag` commands below directly.
 
-The sampled summary statistics comes from the GWA studies on (i) Body Mass Index (BMI) by [Locke et. al.](https://www.ncbi.nlm.nih.gov/pubmed/25673413) and (ii) Class 1 Obesity by [Berndt et. al.](https://www.ncbi.nlm.nih.gov/pubmed/23563607) that have both been restricted to SNPs found on chromosome 22. The resulting subset of results can be found [XXX here for BMI](XXX) and [XXX here for obesity](XXX). Note the results from the MTAG analyses are only for illustrative purposes only as the restriction to SNPs on chromosome 22 is only meant to decrease the overall runtime and is otherwise arbitrary.
 
-These sample files are already formatted in the default output accepted by the command line tool. That is, they are whitespace-delimited `.csv` files with the following column names (the specific order is not necessary):
+## `--analytic_omega`: Using a closed-form solution to Omega
 
-	snpid    chr    bpos    a1    a2    freq    z    pval    n
+**Assumes: sample size is constant across SNPs within each summary statistics input file.**
 
-The following columns are necessary for MTAG to run:
+MTAG is typically bottlenecked by the numerical estimation of the genetic covariance matrix Omega. However, as derived in the Online Methods of the MTAG paper, a closed-form solution exists when the SNP sample size is constant within each GWAS. Note that the SNP sample size does not need to be constant *across* GWA studies. In this case, the estimate of Omega has a closed-form solution that can be applied with the`--analytic_omega` flag. 
 
-* `snpid` The unique snp identifier, typically an rs number. The multiple summary statistics files are matched together using this column. This is the also the SNP identifier that is passed to `ldsc` when munging the summary statistics and estimating the residual covariance matrix ($\Sigma_{LD}$). Other column names may be passed via the `--snp_name` option. 
-* `a1`/`a2`: Alleles observed at the particular locus. `a1` is considered to be the effect allele, which should also be reflected in the signs of the Z-scores. These columns are also passed to the `ldsc` routines. `mtag` also checks and flips the `a1` and `a2` alleles so that they are identical across input files. Other column names may be passed via the `--a1_name` and `--a2_name` options respectively. 
-* `freq`: The effect allele frequency (that is, the frequency of `a1`), used to filter rare variants and weight convert MTAG results to unstandardized effect sizes. Other column names may be passed via the `--eaf_name` option.
-* `z`: The Z-scores associated with the SNP effect sizes for the GWAS. Along with the sample size column, they are used in virtually every essential step in the `mtag` program. Other column names may be passed with `--z_name` option.
-* `n`: The sample size for the associated. Like `z`, they form an essential component of the analysis. Other column names may be passed with the `--n_name` option.
+	python mtag/mtag.py  \
+		--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+		--out ./tutorial_results_2.1 \
+		--analytic_omega &
 
-The other columns are not directly used by `mtag.py` but are part of the munging procedure implemented via `ldsc`. Therefore, at minimum, they should be in a format recognized by the `ldsc` [see here](https://github.com/bulik/ldsc/wiki/Heritability-and-Genetic-Correlation) for details. The chromosome number `chr` and base pair position `bpos` of SNPs are also used as reference columns printed in the results files. Other names can be passed with the `--chr_name` and `--bpos_name` options, respectively. 
-
-## Running MTAG with the defaults
-
-Using the MTAGs with the default options implements the following steps:
-	1. Read in the input GWAS summary statistics and filter the SNPs by minor allele frequency (MAF) >= 0.01 and sample size $ N >= \frac{2}{3}$ * 90th percentile
-	2. Merge the filtered GWAS summary statistics results together, taking the intersection of available SNPs.
-	3. Estimate the residual covariance matrices $\Sigma_j$ using the intercept of LD Score regression.
-	4. Numerically estimate the genetic covariance matrix $\Omega$.
-	5. Perform MTAG using $\hat{ \Omega}$ and $\hat{\Sigma_j}$ and output results. 
-
- We apply MTAG by simply calling the `mtag.py` script via python, with minimal options:
-
-	python mtag/mtag.py --sumstats GIANT_chr22_BMI.csv,GIANT_chr22_OB.csv \
-	                    --out ./tutorial_results_1 
-
-`--out` and `--sumstats` form the necessary options when calling `mtag.py`. Even though `--sumstats` is technically the only option that is required, its use is always recommended for the sake of output clarify and to avoid overwriting your results.
-
-* `--sumstats` should be given a comma-separated list of GWAS summary statistics. The order of the files do not affect the analysis, but do correspond to the index used for the output files. 
-* `--out` should be given a string in the form of `[DIR]/[TAG]`, where `[DIR]` is the output directory and `[TAG]` is the prefix attached to all files written by `mtag`. The default is `./mtag_results`
-
-The total runtime should take around 12 minutes. You can download the log file [XXX here XX](XXX path to results from tutorial).
-
-### Reading the log file
-
-Letting `[TAG]` and `[DIR]` be denote the components of the `--out` option above, `mtag` should have produced five files in your current directory:
-
-* `[TAG].log` timestamps the different steps taken by `mtag.py`.
-* `[TAG]_sigma_hat.csv` stores the estimated residual covariance matrix.
-* `[TAG]_omega_hat.csv` stores the estimated genetic covariance matrix.
-* `[TAG]_phenotype_1.csv` and `[TAG]_phenotype_2.csv` are results files corresponding to the MTAG-adjusted effect sizes and standard errors corresponding to the BMI and Class 1 obesity summary statistics, respectively. Note that the files are numbered in the order they were presented in the list provided to the `--sumstats` flag.
-
-Opening up `tutorial_results_1_log.`, we see that the header lists all the arguments passed to `mtag.py`. Many will notice that the masthead is based off of those displayed when calling [ldsc](https://github.com/bulik/ldsc).
-
-	<<><><<>><><><><><><><><><><><><><><><><><><><><><><><><><><><>
-	<>
-	<> MTAG: Multitrait Analysis of GWAS 
-	<> Version: 1.0.0
-	<> (C) 2017 Omeed Maghzian, Raymond Walters, and Patrick Turley
-	<> Harvard University Department of Economics / Broad Institute of MIT and Harvard
-	<> GNU General Public License v3
-	<><><<>><><><><><><><><><><><><><><><><><><><><><><><><><><><>
-
-	Calling ./mtag.py \
-	--ld-ref-panel /var/genetics/MTAG/MTAG_code/mtag/ld_ref_panel/eur_w_ld_chr/ \
-	--sumstats GIANT_chr22_BMI.csv,GIANT_chr22_OB.csv \
-	--out ./tutorial_results_1 
-
-Most of the generic filters based on sample size, EAF, etc. are implemented through calling `ldsc`'s `munge_sumstats.py` in the local version of `ldsc` contained with the `mtag` repository; users should consult the `ldsc` documentation to understand what is going on under the hood.
-
-Apart from providing time stamps for the estimating the different matrices needed for MTAG, the log file also displays the calculated values of Omega and Sigma along with a summary output of the results:
-	
+Recall that the estimation of Omega for `tutorial_results_1` took around 12 minutes with M=30,000 SNPs. In comparison, the analysis here takes a fraction of a second here with M=790,848 SNPs (it takes around 2 seconds with M=6.1 million SNPs). A summary of the results is shown below:
+		
 	Summary of MTAG results:
 	------------------------
-             Phenotype   n (max)       n (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equivalent N
-	1  GIANT_chr22_BMI.csv  321699.0  228025.583506      30132.0         1.042400         2.734214       1.315779e+07
-	2   GIANT_chr22_OB.csv   97386.0   88609.275793      30132.0         1.007236         2.734214       2.333842e+07
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  250000   134825    790847       1.735            1.76             258652           
+	2  EducAtt_ukb.txt   52863    52863    790847       1.204            1.76             196906           
 
 	Estimated Omega:
-	[[  2.7026e-06   4.1085e-06]
-	 [  4.1085e-06   6.2456e-06]]
+	[[  6.075e-06   4.720e-06]
+	 [  4.720e-06   3.971e-06]]
+
 	Estimated Sigma:
-	[[ 0.6119 -0.0127]
-	 [-0.0127  0.804 ]]
+	[[ 1.066  0.408]
+	 [ 0.408  1.028]]
 
+	MTAG complete. Time elapsed: 4.0m:27.1997339725s
 
-### Results files
+The large difference between the mean and maximum sample size for the EA2 summary statistics signals that we don't have constant sample size in the first trait, so the Omega that we obtained does not necessarily maximize the likelihood function. When we compare these results to those produced from numerically computing Omega, we see that the power only slightly improves but that the closed-form estimate of Omega deviates to some extent from the maximum likelihood estimate, especially along the diagonal.
 
+	# Omega estimated numerically
+	Summary of MTAG results:
+	------------------------
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  250000   134825    790847       1.735            1.762            259133           
+	2  EducAtt_ukb.txt   52863    52863    790847       1.204            1.761            197091           
 
-`tutorial_results_1_phenotype_1.csv` provides the MTAG-adjusted effect sizes corresponding to BMI: 
+	Estimated Omega:
+	[[  5.886e-06   4.772e-06]
+	 [  4.772e-06   4.066e-06]]
 
-	
-	snpid   chr     bpos    a1      a2      z       n       freq    mtag_beta       mtag_se mtag_z  mtag_pval
-	rs1000112       22      28273339        G       C       0.676470588235  221365.0        0.9083  0.00486999314239        0.00309418755087        1.5739165976    0.115506732237
-	rs1000427       22      36890105        G       A       -0.786885245902 234053.0        0.8917  -0.00235422707989       0.00279670264627        -0.841786695853 0.399907360175
-	rs1000470       22      24026845        A       C       -0.809523809524 233638.0        0.1167  -0.00329033184791       0.00271206372422        -1.21322069925  0.225045452258
-	rs1000539       22      20202729        A       G       -0.891304347826 210781.0        0.2417  -0.00359974288358       0.00211226745472        -1.70420790016  0.0883422538106
-	rs1000815       22      26831077        G       A       2.35135135135   233697.0        0.5     0.00561747360667        0.00172347410478        3.25938961955   0.00111652217976
-	rs10009 22      22051709        A       G       1.26315789474   233912.0        0.6167  0.00389140037017        0.00177286832389        2.19497427854   0.0281654428723
-	rs1001021       22      26403599        G       A       -0.736842105263 230665.0        0.925   -0.00472475575568       0.00352524671748        -1.34026243674  0.180160039092
-	rs1001213       22      34131736        G       A       -0.1875 233538.0        0.925   -0.000825177014571      0.00343759205996        -0.240045066482 0.810295319759
-	rs1001223       22      33763247        T       C       1.2     212878.0        0.9667  0.00780237041928        0.00530140635082        1.47175483314   0.141087094502
+	Estimated Sigma:
+	[[ 1.066  0.408]
+	 [ 0.408  1.028]]
 
-The first seven columns are copied from the corresponding input file. `mtag_beta` and `mtag_se` provide the unstandardized weights and standard errors, respectively, calculated by `mtag`, yielding the corresponding z-scores `mtag_z` and p-values `mtag_pval`. For standardized results, simply include the `--std_betas`  flag (the p-values are unaffected).
+	MTAG complete. Time elapsed: 14.0m:38.0695798397s
 
-*A word of caution against MTAG with low SNP levels*: Generally, applications of `mtag` with a small final list of SNPs do not guarantee sensible estimates of the requisite covariance matrices and may even lead to runtime errors in `mtag`. The small set of SNPs used here are purely to cut down on computation time; as one can see from some of the output, the impact MTAG has on the results is highly exaggerated .
+When the SNP sample sizes are highly dispersed, we would not have a good sense of how close our closed-form approximation is to the true optimizing value of Omega unless we also estimate the covariance matrix numerically. However, in the presence of large M or a large number of traits T, the numerical estimation routine of Omega may take a prohibitively long time to terminate. If that is the case, it may make more sense to restrict MTAG to SNPs with approximately equal sample sizes. 
 
+There are three ways to filter SNPs by imposing a sample size window:
+* `--homogNs_frac [F]` restricts the SNPs to those with sample sizes N between (1-F)N<sub>0</sub> and (1+F)N<sub>0</sub>, where N<sub>0</sub> is the modal sample size. 
+* `--homogNS_frac [D]` restricts the SNPs to those within a window of size D from the modal sample size, i.e., N between N<sub>0</sub> - D and N<sub>0</sub> + D.
+* For greater flexibility, `--n_min` and `--n_max` can each accept a list of values so that the sample size window [n<sub>min</sub>, n<sub>max</sub>] can vary across traits.
 
-### Specifying matrix paths 
-
-To avoid repeating lengthy the runtimes of `mtag` when repeating analyses, estimates of $\Omega$ can be passed directly to `mtag` through the `--gencov_path` flag. Likewise, estimates of $\Sigma$ may be directly passed with `--residcov_path`. In both cases, the typical estimation routine is skipped. It is best to manually pass these matrices only when you are confident that they are the likelihood-optimal (or very close to optimal) values for the given set of SNPs used in MTAG. As a result, it is highly recommended to only pass file paths to `--gencov_path` and `--residcov_path` that have been produced from an earlier application of `mtag`.
-
-When rerunning `mtag` with $$ \Omega $$ and $\Sigma$ are user-specified, we find that `mtag`'s runtime is mainly limited by its reading/writing of files (which is unusually small for our example set of summary statistics).
-
-	python mtag/mtag.py  --sumstats GIANT_chr22_BMI.csv,GIANT_chr22_OB.csv \
-						 --out ./tutorial_results_1.1 \
-						  --n_min 0 \
-						  --gencov_path tutorial_results_1_omega_hat.csv \
-						  --residcov_path tutorial_results_1_sigma_hat.csv
+Although the substantive gains in precision are small for our example data, we see that using a narrow sample size window around the mode causes the numerical and analytic calculations of Omega to be identical:
 
 	Summary of MTAG results:
 	------------------------
-             Phenotype   n (max)       n (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equivalent N
-	1  GIANT_chr22_BMI.csv  321699.0  228025.583506      30132.0         1.042400         2.734214       1.315779e+07
-	2   GIANT_chr22_OB.csv   97386.0   88609.275793      30132.0         1.007236         2.734214       2.333842e+07
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  111111   111111    655815       1.657            1.670            113260           
+	2  EducAtt_ukb.txt   52863    52863    655815       1.196            1.666            180072           
 
-	2017/03/28 09:50:18 PM MTAG complete. Time elapsed: 2.26262497902s
+	Estimated Omega:
+	[[  5.669e-06   4.444e-06]
+	 [  4.444e-06   3.807e-06]]
+
+	Estimated Sigma:
+	[[ 0.958  0.393]
+	 [ 0.393  1.029]]
+
+	MTAG complete. Time elapsed: 4.0m:9.3216958046s
+
+Solving Omega numerically:
+
+	python mtag/mtag.py  \
+		--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+		--out ./tutorial_results_2.1.2 \
+		--homogNs_dist 1000 &
+
+	Summary of MTAG results:
+	------------------------
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  111111   111111    655815       1.657            1.670            113260           
+	2  EducAtt_ukb.txt   52863    52863    655815       1.196            1.666            180072           
+
+	Estimated Omega:
+	[[  5.669e-06   4.444e-06]
+	 [  4.444e-06   3.807e-06]]
+
+	Estimated Sigma:
+	[[ 0.958  0.393]
+	 [ 0.393  1.029]]
+
+	MTAG complete. Time elapsed: 10.0m:26.7511889935s
+
+## `--no_overlap` MTAG in the absence of sample overlap
+
+**Assumes: no overlap between any of the cohorts in any pair of GWAS studies fed into `mtag`.**
+
+When there is no sample overlap between any pair of GWAS summary statistics used in `mtag`, we can use the `--no_overlap` flag to automatically set the residual covariance terms (i.e., the off-diagonal terms of Sigma) to 0. As a result, for T summary statistics files, LD score regression will only need to be run T rather than T(T+1)/2 times. This flag may only lead to significant reductions in time when T is large and Omega is not estimated numerically. This specification of MTAG does not account for correlation in estimation error across traits that is due to bias, which means that the resulting MTAG standard errors should be inflated by the square root of the estimated LD score intercept (Sigma's diagonal terms).   
+
+	python mtag/mtag.py  \
+		--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+		--out ./tutorial_results_2.2 \
+		--no_overlap \
+		--homogNs_dist 1000 &
+
+	Summary of MTAG results:
+	------------------------
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  111111   111111    655815       1.657            2.201            202911             
+	2  EducAtt_ukb.txt   52863    52863    655815       1.196            2.201            324475             
+
+	Estimated Omega:
+	[[  6.721e-06   7.423e-06]
+	 [  7.423e-06   8.197e-06]]
+
+	Estimated Sigma:
+	[[ 0.958  0.   ]
+	 [ 0.     1.029]]
+
+
+
+## `--perfect_gencov`: Different measures of the same trait
+
+**Assumes: the T summary statistics used in MTAG are GWAS estimates for traits that are perfectly correlated with one another, i.e., each GWAS is on a different measure of the same "trait".**
+
+When multiple GWA studies are assumed to be on different measures of the same trait, with (possibly) different degrees of measurement error ( XXX example here XXX), the `--perfect_gencov` flag can be used to pin down the covariance terms of Omega so that genetic correlations across the separate GWAS traits are assumed to be unity. There is a decrease in runtime from having to estimate T rather than T(T+1)/2 elements in Omega.
+
+Our set of sample summary statistics appears to fulfill this condition as the individual "traits" we are analyzing both measure the years of education. From the estimates of Omega listed above, we can see that the two traits are almost genetically perfectly correlated with another anyway, so it is no surprise that our results only marginally change when we restrict the genetic effects correlation to be 1:
+
+python mtag/mtag.py  \
+	--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+	--out ./tutorial_results_2.3 \
+	--homogNs_dist 1000 \
+	--perfect_gencov &
+
+	Summary of MTAG results:
+	------------------------
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  111111   111111    655815       1.657            1.67             113265             
+	2  EducAtt_ukb.txt   52863    52863    655815       1.196            1.67             181122             
+
+	Estimated Omega:
+	[[  5.666e-06   4.474e-06]
+	 [  4.474e-06   3.533e-06]]
+
+	Estimated Sigma:
+	[[ 0.958  0.393]
+	 [ 0.393  1.029]]
+
+## `-equal_h2`: Performing meta-analysis with `mtag`
+
+**Requires: `--perfect_gencov`**
+**Assumes: Variation between "traits" is only due to non-genetic factors. All summary statistics files have in MTAG have the same heritability as they considered to be results on the same measure of a single trait.**
+
+If we also specify `--equal_h2` (equal heritability of traits) in addition to `--perfect_gencov` then we are assuming that the multiple input files are GWA studies of the same measure of a single trait. In this case, we can use `mtag` to implement a type of inverse-variance meta-analysis that can handle sample overlap in the GWAS results. As described in the Online Methods section of the accompanying paper, the MTAG effect size estimator simplifies such that it no longer requires estimating Omega.
+
+	python mtag/mtag.py  \
+		--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+		--out ./tutorial_results_2.4 \
+		--homogNs_dist 1000 \
+		--perfect_gencov \
+		--equal_h2 &
+
+	Summary of MTAG results:
+	------------------------
+	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
+	1  EducAtt_ea2.txt  111111   111111    655815       1.657            1.657            110955           
+	2  EducAtt_ukb.txt   52863    52863    655815       1.196            1.657            177428           
+	Omega hat not computed because --equal_h2 was used.
+
+	Estimated Sigma:
+	[[ 0.958  0.393]
+	 [ 0.393  1.029]]
+
+	2017/04/02 12:34:01 AM MTAG complete. Time elapsed: 4.0m:13.9249329567s
+
+
+
