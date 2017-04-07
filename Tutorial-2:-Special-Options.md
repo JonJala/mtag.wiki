@@ -40,6 +40,7 @@ Recall that the estimation of Omega for `tutorial_results_1` took around 12 minu
 The large difference between the mean and maximum sample size for the EA2 summary statistics signals that we don't have constant sample size in the first trait, so the Omega that we obtained does not necessarily maximize the likelihood function. When we compare these results to those produced from numerically computing Omega, we see that the power only slightly improves but that the closed-form estimate of Omega deviates to some extent from the maximum likelihood estimate, especially along the diagonal.
 
 	# Omega estimated numerically
+
 	Summary of MTAG results:
 	------------------------
 	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
