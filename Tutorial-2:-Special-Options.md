@@ -139,11 +139,11 @@ When multiple GWA studies are assumed to be on different measures of the same tr
 
 Our set of sample summary statistics appears to fulfill this condition as the individual "traits" we are analyzing both measure the years of education. From the estimates of Omega listed above, we can see that the two traits are almost genetically perfectly correlated with another anyway, so it is no surprise that our results only marginally change when we restrict the genetic effects correlation to be 1:
 
-python mtag/mtag.py  \
-	--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
-	--out ./tutorial_results_2.3 \
-	--homogNs_dist 1000 \
-	--perfect_gencov &
+	python mtag/mtag.py  \
+		--sumstats EducAtt_ea2.txt,EducAtt_ukb.txt \
+		--out ./tutorial_results_2.3 \
+		--homogNs_dist 1000 \
+		--perfect_gencov &
 
 	Summary of MTAG results:
 	------------------------
