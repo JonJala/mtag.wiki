@@ -4,7 +4,7 @@ We present a brief tutorial on how to use `mtag.py`. This tutorial is meant to g
 
     python mtag.py -h
 
-in the command line before reading further.
+in the command line before beginning.
 
 ## Getting Started
 
