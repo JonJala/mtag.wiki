@@ -4,7 +4,7 @@
 The `mtag` command line tool allows users to take advantage of several "special cases" of MTAG described in the Online Methods of the paper. Here, we walk through these options and describe their underlying assumptions. While all of the options described below tend to speed up the runtime of `mtag`, they will lead to non-optimal -- and possibly even misleading -- results if the underlying assumptions do not hold. Please take care that your data approximately satisfies the assumptions (constant sample size, no sample overlap, etc.) before using any of the flags!
 
 
-All application of MTAG discussed below will use two summary statistics that have been specifically formatted for the command line tool (see the *Sample GWAS results and data format* section in [XX introductory tutorial XXX](XXX set link)). We use the main results of a GWAS on educational attainment by [Okbay et al. (2016)](http://www.nature.com/nature/journal/v533/n7604/full/nature17671.html) (EA2) along with a GWAS on educational attainment of individuals in the UK Biobank (UKB). These EA2 and UKB summary statistics can be found [here](XXX EA2 link) and [here](XXX ubk link).
+All application of MTAG discussed below will use two summary statistics that have been specifically formatted for the command line tool (see the **Sample GWAS results and Data Format** section in [in the first tutorial]( https://github.com/omeed-maghzian/mtag/wiki/Tutorial-1:-The-Basics)). We use the main results of a GWAS on educational attainment by [Okbay et al. (2016)](http://www.nature.com/nature/journal/v533/n7604/full/nature17671.html) (EA2) along with a GWAS on educational attainment of individuals in the UK Biobank (UKB). These EA2 and UKB summary statistics can be found [here](http://ssgac.org/documents/EducAtt_ea2.txt.gz) and [here](http://ssgac.org/documents/EducAtt_ukb.txt.gz).
 
 
 
@@ -40,6 +40,7 @@ Recall that the estimation of Omega for `tutorial_results_1` took around 12 minu
 The large difference between the mean and maximum sample size for the EA2 summary statistics signals that we don't have constant sample size in the first trait, so the Omega that we obtained does not necessarily maximize the likelihood function. When we compare these results to those produced from numerically computing Omega, we see that the power only slightly improves but that the closed-form estimate of Omega deviates to some extent from the maximum likelihood estimate, especially along the diagonal.
 
 	# Omega estimated numerically
+
 	Summary of MTAG results:
 	------------------------
 	  Trait             N (max)  N (mean)  # SNPs used  GWAS mean chi^2  MTAG mean chi^2  GWAS equiv. (max) N
@@ -136,7 +137,7 @@ When there is no sample overlap between any pair of GWAS summary statistics used
 
 **Assumes: the T summary statistics used in MTAG are GWAS estimates for traits that are perfectly correlated with one another, i.e., each GWAS is on a different measure of the same "trait".**
 
-When multiple GWA studies are assumed to be on different measures of the same trait, with (possibly) different degrees of measurement error ( XXX example here XXX), the `--perfect_gencov` flag can be used to pin down the covariance terms of Omega so that genetic correlations across the separate GWAS traits are assumed to be unity. There is a decrease in runtime from having to estimate T rather than T(T+1)/2 elements in Omega.
+When multiple GWA studies are assumed to be on different measures of the same trait, with (possibly) different degrees of measurement error, the `--perfect_gencov` flag can be used to pin down the covariance terms of Omega so that genetic correlations across the separate GWAS traits are assumed to be unity. There is a decrease in runtime from having to estimate T rather than T(T+1)/2 elements in Omega.
 
 Our set of sample summary statistics appears to fulfill this condition as the individual "traits" we are analyzing both measure the years of education. From the estimates of Omega listed above, we can see that the two traits are almost genetically perfectly correlated with another anyway, so it is no surprise that our results only marginally change when we restrict the genetic effects correlation to be 1:
 
