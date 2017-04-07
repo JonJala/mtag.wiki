@@ -1,1 +1,0 @@
-take equations from paper
