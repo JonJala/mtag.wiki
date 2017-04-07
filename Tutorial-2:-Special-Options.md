@@ -1,6 +1,4 @@
 
-# Special options for MTAG
-
 The `mtag` command line tool allows users to take advantage of several "special cases" of MTAG described in the Online Methods of the paper. Here, we walk through these options and describe their underlying assumptions. While all of the options described below tend to speed up the runtime of `mtag`, they will lead to non-optimal -- and possibly even misleading -- results if the underlying assumptions do not hold. Please take care that your data approximately satisfies the assumptions (constant sample size, no sample overlap, etc.) before using any of the flags!
 
 
