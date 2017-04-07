@@ -1,8 +1,7 @@
-
 The `mtag` command line tool allows users to take advantage of several "special cases" of MTAG described in the Online Methods of the paper. Here, we walk through these options and describe their underlying assumptions. While all of the options described below tend to speed up the runtime of `mtag`, they will lead to non-optimal -- and possibly even misleading -- results if the underlying assumptions do not hold. Please take care that your data approximately satisfies the assumptions (constant sample size, no sample overlap, etc.) before using any of the flags!
 
 
-All application of MTAG discussed below will use two summary statistics that have been specifically formatted for the command line tool (see the *Sample GWAS results and data format* section in [[in the first tutorial |Tutorial 1: The Basics]]. We use the main results of a GWAS on educational attainment by [Okbay et al. (2016)](http://www.nature.com/nature/journal/v533/n7604/full/nature17671.html) (EA2) along with a GWAS on educational attainment of individuals in the UK Biobank (UKB). These EA2 and UKB summary statistics can be found [here](http://ssgac.org/documents/EducAtt_ea2.txt.gz) and [here](http://ssgac.org/documents/EducAtt_ukb.txt.gz).
+All application of MTAG discussed below will use two summary statistics that have been specifically formatted for the command line tool (see the **Sample GWAS results and Data Format** section in [in the first tutorial]( https://github.com/omeed-maghzian/mtag/wiki/Tutorial-1:-The-Basics)). We use the main results of a GWAS on educational attainment by [Okbay et al. (2016)](http://www.nature.com/nature/journal/v533/n7604/full/nature17671.html) (EA2) along with a GWAS on educational attainment of individuals in the UK Biobank (UKB). These EA2 and UKB summary statistics can be found [here](http://ssgac.org/documents/EducAtt_ea2.txt.gz) and [here](http://ssgac.org/documents/EducAtt_ukb.txt.gz).
 
 
 
@@ -185,4 +184,6 @@ If we also specify `--equal_h2` (equal heritability of traits) in addition to `-
 	 [ 0.393  1.029]]
 
 	2017/04/02 12:34:01 AM MTAG complete. Time elapsed: 4.0m:13.9249329567s
+
+
 
