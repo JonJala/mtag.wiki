@@ -43,8 +43,8 @@ Using `mtag` with the default options implements the following steps:
 
  We apply MTAG by simply calling the `mtag.py` script via python, with minimal options:
 
-	python /var/genetics/MTAG/MTAG_code/mtag/mtag.py  \
-		--sumstats 1_OA2016_hm3sub_NEUR.txt,1_OA2016_hm3sub_SWB.txt \
+	python /[path]/mtag.py  \
+		--sumstats 1_OA2016_hm3samp_NEUR.txt,1_OA2016_hm3samp_SWB.txt \
 		--out ./tutorial_results_1.1NS \
 		--n_min 0 &   
 
@@ -79,7 +79,7 @@ Opening up `tutorial_results_1.log`, we see that the header lists all the argume
 
 	Calling ./mtag.py \
 	--n-min 0 \
-	--sumstats 1_OA2016_hm3sub_NEUR.txt,1_OA2016_hm3sub_SWB.txt \
+	--sumstats 1_OA2016_hm3samp_NEUR.txt,1_OA2016_hm3samp_SWB.txt \
 	--out ./tutorial_results_1.1NS 
 
 Most of the generic filters based on sample size, EAF, etc., are implemented through calling `ldsc`'s `munge_sumstats.py` in the local version of `ldsc` contained with the `mtag` repository; users should consult the `ldsc` documentation to understand what is going on under the hood. The output of `munge_sumstats` is redirected into the `mtag` log file.
@@ -132,8 +132,8 @@ If for some reason you would like to rerun MTAG but already have an estimate of 
 
 Without the need to estimate these covariance matrices, `mtag`'s runtime is primarily limited by the reading/writing of files (which is unusually small for our example set of summary statistics).
 
-	python /var/genetics/MTAG/MTAG_code/mtag/mtag.py  \
-		--sumstats 1_OA2016_hm3sub_NEUR.txt,1_OA2016_hm3sub_SWB.txt \
+	python /[path]/mtag.py  \
+		--sumstats 1_OA2016_hm3samp_NEUR.txt,1_OA2016_hm3samp_SWB.txt \
 		--out ./tutorial_results_1.2SN \
 		--n_min 0 \
 		--gencov_path tutorial_results_1.1NS_omega_hat.txt \
