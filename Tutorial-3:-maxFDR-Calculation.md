@@ -20,12 +20,13 @@ The following options are available for running maxFDR calculations. It's also h
 * `--cors`: Number of threads/cores used to parallelize the computation.
 * `--fit_ss`: Another option to speed up the grid search process - If specified, `mtag` will estimate the prior probability that a SNP is null for each trait and then restrict the grid search to the set of probability vectors ("sum") that sum to the prior null for each trait. This is useful for restricting the search space of large-dimensional traits. **Notes:** This option is still under testing.
 
-**Updates:** Alternatively, you can specify the path to the MTAG result files and skip the MTAG estimation step. This allows you to *only* perform maxFDR calculation without going through MTAG again. To do this, you need to repull the MTAG repository (**updated since July.xx, 2018**), and use the `fdr_only.py` as the following:
+**Updates:** Alternatively, you can specify the path to the MTAG result files and skip the MTAG estimation step. This allows you to *only* perform maxFDR calculation without going through MTAG again. To do this, you need to repull the MTAG repository. With minimal options: 
 
-      python ../mtag/fdr_only.py  \
-      --mtag_path ../data/1_OA2016_hm3samp_NEUR.txt,../data/1_OA2016_hm3samp_SWB.txt
+      python ../mtag/mtag.py  \
+      --skip_mtag \
+      --out [MTAG_PREFIX]
 
-The same set of "Max FDR Calculation" options are available in this setting. The output files will have a new prefix `[MTAG_PREFIX].FDR` to avoid confusion with the previously created `[MTAG_PREFIX].log` file.
+The same set of "Max FDR Calculation" options are available in this setting. The output log file will have a new prefix `[MTAG_PREFIX].FDR` to avoid overlap with the previously created `[MTAG_PREFIX].log` file.
 
 ## maxFDR output
 In addition to the standard `mtag` output as explained in [Tutorial 1](https://github.com/omeed-maghzian/mtag/wiki/Tutorial-1:-The-Basics#mtag-output), specifying `--fdr` will make MTAG output two more files:
@@ -68,7 +69,7 @@ In addition to the standard `mtag` output as explained in [Tutorial 1](https://g
       9.000000000000000222e-01        0.000000000000000000e+00        0.000000000000000000e+00        1.000000000000000056e-01
 
 
-The summary of maxFDR results are reported at the last section of the MTAG log file. If `fdr_only.py` is used, the FDR log file will look like the following:
+The summary of maxFDR results are reported at the last section of the MTAG log file. If `skip_mtag` is used, the FDR log file will look like the following:
 
       T=2
       Number of gridpoints to search: 65
