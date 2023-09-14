@@ -16,7 +16,7 @@ You should have already downloaded the `mtag` repository. For simplicity, all co
 
 Performing MTAG is useful when applied to the summary statistics of multiple GWAS. The GWAS summary statistics must  be formatted in a way that `mtag` can read. This preprocessing has been done in the sample data used below; all that you need to do is unzip the files in the folder containing the `mtag` directory and you will be able to directly execute the `mtag` commands below.
 
-We demonstrate the use of `mtag` with GWAS results on neuroticism and subjective well-being from [Okbay et. al. (2016)](http://www.nature.com/ng/journal/v48/n6/full/ng.3552.html#access). We use a subset of the original GWAS results from a random subsample of SNPs found in Hapmap3. The neuroticism and subjective well-being data summary statistics can be found [here](http://ssgac.org/documents/1_OA2016_hm3samp_NEUR.txt.gz) and [here](http://ssgac.org/documents/1_OA2016_hm3samp_SWB.txt.gz).
+We demonstrate the use of `mtag` with GWAS results on neuroticism and subjective well-being from [Okbay et. al. (2016)](http://www.nature.com/ng/journal/v48/n6/full/ng.3552.html#access). We use a subset of the original GWAS results from a random subsample of SNPs found in Hapmap3. The neuroticism and subjective well-being data summary statistics can be found [here](https://thessgac.com/) (Note: requires registering for an account).
 
 These sample files are already formatted in the default output accepted by the command line tool. That is, they are whitespace-delimited `.txt` files with the following column names (the specific order is not necessary):
 
